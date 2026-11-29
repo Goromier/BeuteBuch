@@ -1,0 +1,28 @@
+# Baut und lädt BeuteBuch automatisch auf CurseForge hoch, sobald ein Git-Tag (z. B. v1.1.0) gepusht wird.
+# Voraussetzungen (einmalig):
+#   1. In BeuteBuch.toc die Zeile  "## X-Curse-Project-ID: <deine Projekt-ID>"  ergänzen.
+#   2. Im GitHub-Repository unter Settings → Secrets and variables → Actions das Secret CF_API_KEY anlegen
+#      (API-Token von https://legacy.curseforge.com/account/api-tokens).
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      CF_API_KEY: ${{ secrets.CF_API_KEY }}
+      GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Paketieren und hochladen
+        uses: BigWigsMods/packager@v2
