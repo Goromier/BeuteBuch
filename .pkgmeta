@@ -1,0 +1,15 @@
+package-as: BeuteBuch
+
+enable-nolib-creation: no
+
+ignore:
+  - README.md
+  - CURSEFORGE.md
+  - UPLOAD_ANLEITUNG.md
+  - media
+  - .github
+  - .gitignore
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
