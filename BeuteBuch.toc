@@ -1,0 +1,21 @@
+## Interface: 16001
+## Title: BeuteBuch |cff33ccff(Raid-Loot & Punkte)|r
+## Notes: Merkt sich Boss-Drops in Schlachtzügen, wer welchen Loot bekommen hat, führt ein faires Punktesystem und versteigert Beute.
+## Notes-enUS: Raid loot log with boss drops, recipients, a fair points system (DKP style) and loot bidding.
+## Author: BeuteBuch
+## Version: 1.5.0
+## Category: Loot
+## SavedVariables: BeuteBuchDB
+## IconTexture: Interface\Icons\INV_Misc_Book_09
+## AddonCompartmentFunc: BeuteBuch_OnCompartmentClick
+## AddonCompartmentFuncOnEnter: BeuteBuch_OnCompartmentEnter
+## AddonCompartmentFuncOnLeave: BeuteBuch_OnCompartmentLeave
+## X-License: MIT
+
+Core.lua
+UI.lua
+Auction.lua
+AuctionUI.lua
+Sync.lua
+Options.lua
+Export.lua
