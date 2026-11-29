@@ -11,6 +11,7 @@
 ## AddonCompartmentFuncOnEnter: BeuteBuch_OnCompartmentEnter
 ## AddonCompartmentFuncOnLeave: BeuteBuch_OnCompartmentLeave
 ## X-License: MIT
+## X-Curse-Project-ID: 1838888
 
 Core.lua
 UI.lua
