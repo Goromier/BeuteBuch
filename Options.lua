@@ -116,6 +116,12 @@ function O:Register()
     addButton(layout, L["Gilden-BeuteBuch anlegen"], L["Anlegen"], function() BB.Sync:GuildStart() end,
         L["Nur für Offiziere: Dein aktueller Stand wird zum gemeinsamen Gilden-BeuteBuch."])
 
+    addHeader(layout, "Community")
+    addButton(layout, L["Discord: Hilfe, Bugs & Ideen"], L["Link anzeigen"], function()
+        if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end
+        BB:ShowDiscord()
+    end, L["Unser Discord-Server Forever-Addons: discord.gg/uEaAeNwx8R\n\nHier bekommst du Hilfe, meldest Bugs und reichst Ideen ein."])
+
     addHeader(layout, L["Aktionen"])
     addButton(layout, L["Export (Sheets/Excel/Discord)"], L["Exportieren"], function()
         if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end

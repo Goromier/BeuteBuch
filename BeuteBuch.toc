@@ -21,3 +21,4 @@ AuctionUI.lua
 Sync.lua
 Options.lua
 Export.lua
+Discord.lua

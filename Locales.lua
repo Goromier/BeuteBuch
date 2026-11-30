@@ -382,6 +382,17 @@ local en = {
     ["Einstellungsseite konnte nicht geladen werden: "] = "Settings page could not be loaded: ",
 
     ------------------------------------------------------------------
+    -- Discord.lua
+    ------------------------------------------------------------------
+    ["Discord-Server |cff33ccffForever-Addons|r\nHilfe, Bugs & Ideen\n\nLink mit Strg+C kopieren und im Browser öffnen:"] = "Discord server |cff33ccffForever-Addons|r\nHelp, bugs & ideas\n\nCopy the link with Ctrl+C and open it in your browser:",
+    ["Hilfe, Bugs & Ideen auf Discord: "] = "Help, bugs & ideas on Discord: ",
+    ["Hilfe, Bugs & Ideen auf unserem Discord: "] = "Help, bugs & ideas on our Discord: ",
+    ["/bb discord – Link zu unserem Discord-Server (Hilfe, Bugs & Ideen)"] = "/bb discord – link to our Discord server (help, bugs & ideas)",
+    ["Discord: Hilfe, Bugs & Ideen"] = "Discord: help, bugs & ideas",
+    ["Link anzeigen"] = "Show link",
+    ["Unser Discord-Server Forever-Addons: discord.gg/uEaAeNwx8R\n\nHier bekommst du Hilfe, meldest Bugs und reichst Ideen ein."] = "Our Discord server Forever-Addons: discord.gg/uEaAeNwx8R\n\nGet help, report bugs and suggest ideas here.",
+
+    ------------------------------------------------------------------
     -- Export.lua
     ------------------------------------------------------------------
     ["Klasse"] = "Class",

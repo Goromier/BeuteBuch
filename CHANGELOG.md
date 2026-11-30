@@ -5,6 +5,12 @@
 - Englische Befehle zusätzlich zu den deutschen: `/bb help`, `/bb points`, `/bb bid`, `/bb offer`, `/bb pass`, `/bb end`, `/bb cancel`, `/bb guild on|off|start`, `/bb decay`, `/bb cap`, `/bb lead`, `/bb sync full` u. a.
 - `/bb bid 25` (Zahl statt Gegenstand) gibt direkt ein Gebot ab.
 - **New: German and English.** BeuteBuch follows your game language automatically (German client → German, all other languages → English).
+- Der Discord-Teil aus 1.5.1 (`/bb discord`, Abschnitt „Community“ in den Einstellungen) ist ebenfalls übersetzt.
+
+## 1.5.1
+- **Neu: Discord-Server.** `/bb discord` zeigt den Link zu unserem Discord (Hilfe, Bugs & Ideen) zum Kopieren an.
+- Neuer Abschnitt „Community“ auf der Einstellungsseite mit Discord-Knopf.
+- Nach einem Update erscheint einmalig ein kurzer Hinweis auf den Discord im Chat.
 
 ## 1.5.0
 - **Neu: Gilden-Synchronisierung.** Ein gemeinsames Gilden-BeuteBuch für alle Gildenmitglieder mit BeuteBuch – auch außerhalb des Raids. Ein Offizier legt es einmalig an (`/bb gilde start`), alle anderen schalten die Gilden-Synchronisierung ein (`/bb gilde an`) und erhalten beim Einloggen automatisch den neuesten Stand. Änderungen werden live über den Gildenkanal verteilt. Außerhalb des Raids können nur Offiziere ändern.
