@@ -1,5 +1,9 @@
 # BeuteBuch auf CurseForge veröffentlichen
 
+> **Stand:** Das Projekt ist bereits angelegt – **Projekt-ID 1838888** (https://authors.curseforge.com/#/projects/1838888).
+> Name, Logo, Zusammenfassung, Kategorien, Beschreibung (Englisch + Deutsch) und MIT-Lizenz sind eingetragen.
+> Es fehlt nur noch die Prüfung durch CurseForge und das Hochladen der ersten Datei (Weg A, Schritt 4).
+
 ## Weg A – manuell hochladen (am einfachsten)
 1. Auf https://authors.curseforge.com einloggen → **Create Project** → Spiel **World of Warcraft**.
 2. Projektdaten:

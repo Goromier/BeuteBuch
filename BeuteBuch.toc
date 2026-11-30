@@ -3,7 +3,7 @@
 ## Notes: Merkt sich Boss-Drops in Schlachtzügen, wer welchen Loot bekommen hat, führt ein faires Punktesystem und versteigert Beute.
 ## Notes-enUS: Raid loot log with boss drops, recipients, a fair points system (DKP style) and loot bidding.
 ## Author: BeuteBuch
-## Version: 1.5.1
+## Version: 1.6.0
 ## Category: Loot
 ## SavedVariables: BeuteBuchDB
 ## IconTexture: Interface\Icons\INV_Misc_Book_09
@@ -13,6 +13,7 @@
 ## X-License: MIT
 ## X-Curse-Project-ID: 1838888
 
+Locales.lua
 Core.lua
 UI.lua
 Auction.lua
@@ -20,4 +21,3 @@ AuctionUI.lua
 Sync.lua
 Options.lua
 Export.lua
-Discord.lua

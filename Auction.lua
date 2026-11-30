@@ -3,6 +3,7 @@
 -- über das BeuteBuch-Fenster oder – ohne Addon – per Flüstern ("25" oder "passe").
 
 local ADDON, ns = ...
+local L = ns.L
 local BB = ns.BB
 local A = {}
 BB.Auction = A
@@ -89,13 +90,13 @@ end
 
 -- link: Gegenstandslink; ctx (optional): { entry = Loot-Eintrag, boss = Name, raidId = Zahl }
 function A:Start(link, ctx)
-    if self.current then BB:Print("Es läuft bereits eine Versteigerung – erst /bb ende oder /bb abbrechen.") return end
+    if self.current then BB:Print(L["Es läuft bereits eine Versteigerung – erst /bb ende oder /bb abbrechen."]) return end
     if not link or not link:find("|Hitem:") then
-        BB:Print("Benutzung: /bb bieten [Gegenstand] – Gegenstand per Shift-Klick einfügen.")
+        BB:Print(L["Benutzung: /bb bieten [Gegenstand] – Gegenstand per Shift-Klick einfügen."])
         return
     end
     if IsInGroup() and not isOfficer(me()) then
-        BB:Print("Nur Raidleiter oder Assistenten können Versteigerungen starten.")
+        BB:Print(L["Nur Raidleiter oder Assistenten können Versteigerungen starten."])
         return
     end
     if not BB:CanEdit(true) then return end
@@ -110,8 +111,8 @@ function A:Start(link, ctx)
     }
     self.current = c
 
-    local how = s.whisperBids and " Flüstere mir dein Gebot (nur die Zahl) oder nutze BeuteBuch." or " Biete über BeuteBuch."
-    announce(("Versteigerung: %s – Mindestgebot %d, %d Sek.%s"):format(link, c.minBid, c.duration, how), true)
+    local how = s.whisperBids and L[" Flüstere mir dein Gebot (nur die Zahl) oder nutze BeuteBuch."] or L[" Biete über BeuteBuch."]
+    announce((L["Versteigerung: %s – Mindestgebot %d, %d Sek.%s"]):format(link, c.minBid, c.duration, how), true)
 
     -- Allen Addon-Nutzern das Bietfenster öffnen und ihren Punktestand mitschicken
     send(table.concat({ "START", c.id, c.minBid, c.duration, c.mode, c.open and 1 or 0, link }, "\t"))
@@ -136,9 +137,9 @@ function A:Tick()
         c.warned = true
         local hi = self:Ranking()[1]
         if c.open and hi then
-            announce(("Noch 10 Sekunden für %s! Höchstgebot: %d (%s)"):format(c.link, hi.amount, BB:Short(hi.name)))
+            announce((L["Noch 10 Sekunden für %s! Höchstgebot: %d (%s)"]):format(c.link, hi.amount, BB:Short(hi.name)))
         else
-            announce(("Noch 10 Sekunden für %s!"):format(c.link))
+            announce((L["Noch 10 Sekunden für %s!"]):format(c.link))
         end
     end
     if left <= 0 then
@@ -156,21 +157,21 @@ function A:Extend(seconds)
     c.warned = false
     send(("EXTEND\t%s\t%d"):format(c.id, math.ceil(c.endsAt - GetTime())))
     if not IsInGroup() then self:OnRemoteExtend(c.id, math.ceil(c.endsAt - GetTime())) end
-    announce(("%s: +%d Sekunden."):format(plainName(c.link), seconds))
+    announce((L["%s: +%d Sekunden."]):format(plainName(c.link), seconds))
 end
 
 function A:PlaceBid(name, amount)
     local c = self.current
-    if not c then return false, "Gerade läuft keine Versteigerung." end
+    if not c then return false, L["Gerade läuft keine Versteigerung."] end
     name = BB:FullName(name)
     amount = tonumber(amount)
-    if not name or not amount then return false, "Ungültiges Gebot." end
+    if not name or not amount then return false, L["Ungültiges Gebot."] end
     amount = math.floor(amount)
-    if IsInGroup() and not BB:RosterSet()[name] then return false, "Nur Gruppenmitglieder können bieten." end
-    if amount < c.minBid then return false, ("Das Mindestgebot ist %d."):format(c.minBid) end
+    if IsInGroup() and not BB:RosterSet()[name] then return false, L["Nur Gruppenmitglieder können bieten."] end
+    if amount < c.minBid then return false, (L["Das Mindestgebot ist %d."]):format(c.minBid) end
     local pts = self:PointsOf(name)
     if not BB.db.settings.allowNegative and amount > pts then
-        return false, ("Du hast nur %d Punkte."):format(pts)
+        return false, (L["Du hast nur %d Punkte."]):format(pts)
     end
     c.bids[name] = amount
     c.passes[name] = nil
@@ -182,17 +183,17 @@ function A:PlaceBid(name, amount)
         end
     end
     if BB.AuctionUI then BB.AuctionUI:RefreshLeader() end
-    return true, ("Gebot %d für %s angenommen. Du kannst bis zum Ende erhöhen oder senken."):format(amount, plainName(c.link))
+    return true, (L["Gebot %d für %s angenommen. Du kannst bis zum Ende erhöhen oder senken."]):format(amount, plainName(c.link))
 end
 
 function A:PlacePass(name)
     local c = self.current
-    if not c then return false, "Gerade läuft keine Versteigerung." end
+    if not c then return false, L["Gerade läuft keine Versteigerung."] end
     name = BB:FullName(name)
     c.bids[name] = nil
     c.passes[name] = true
     if BB.AuctionUI then BB.AuctionUI:RefreshLeader() end
-    return true, ("Du passt bei %s."):format(plainName(c.link))
+    return true, (L["Du passt bei %s."]):format(plainName(c.link))
 end
 
 -- Sortiert: höchstes Gebot, dann weniger erhaltene Items, dann Würfelwurf
@@ -217,7 +218,7 @@ end
 
 function A:Finish()
     local c = self.current
-    if not c then BB:Print("Es läuft keine Versteigerung.") return end
+    if not c then BB:Print(L["Es läuft keine Versteigerung."]) return end
     if self.ticker then self.ticker:Cancel(); self.ticker = nil end
 
     local ranking = self:Ranking()
@@ -227,7 +228,7 @@ function A:Finish()
     self.current = nil
 
     if not winner then
-        announce(("Keine Gebote für %s – der Gegenstand bleibt offen."):format(c.link))
+        announce((L["Keine Gebote für %s – der Gegenstand bleibt offen."]):format(c.link))
         send(("END\t%s\t\t0"):format(c.id))
         if not IsInGroup() then self:OnRemoteEnd(c.id, nil, 0) end
         if BB.AuctionUI then BB.AuctionUI:RefreshLeader() end
@@ -244,10 +245,10 @@ function A:Finish()
     local tie = ranking[2] and ranking[2].amount == winner.amount
     local extra = ""
     if tie then
-        extra = (ranking[2].items ~= winner.items) and " (Gleichstand – weniger Items gewinnt)"
-            or (" (Gleichstand – Würfelwurf %d gegen %d)"):format(winner.roll, ranking[2].roll)
+        extra = (ranking[2].items ~= winner.items) and L[" (Gleichstand – weniger Items gewinnt)"]
+            or (L[" (Gleichstand – Würfelwurf %d gegen %d)"]):format(winner.roll, ranking[2].roll)
     end
-    announce(("%s gewinnt %s für %d Punkte!%s"):format(BB:Short(winner.name), c.link, price, extra), true)
+    announce((L["%s gewinnt %s für %d Punkte!%s"]):format(BB:Short(winner.name), c.link, price, extra), true)
 
     -- Eintragen
     if c.entry then
@@ -266,10 +267,10 @@ end
 
 function A:Cancel()
     local c = self.current
-    if not c then BB:Print("Es läuft keine Versteigerung.") return end
+    if not c then BB:Print(L["Es läuft keine Versteigerung."]) return end
     if self.ticker then self.ticker:Cancel(); self.ticker = nil end
     self.current = nil
-    announce(("Versteigerung von %s abgebrochen."):format(c.link))
+    announce((L["Versteigerung von %s abgebrochen."]):format(c.link))
     send("CANCEL\t" .. c.id)
     if not IsInGroup() then self:OnRemoteCancel(c.id) end
     if BB.AuctionUI then BB.AuctionUI:HideLeader() end
@@ -331,10 +332,10 @@ function A:OnRemoteEnd(id, winner, price)
     if not r or r.id ~= id then return end
     r.ended = true
     if winner and winner ~= "" then
-        r.status = (winner == me()) and ("|cff40ff40Gewonnen! Du zahlst %d Punkte.|r"):format(price)
-            or ("%s gewinnt für %d Punkte."):format(BB:Short(winner), price)
+        r.status = (winner == me()) and (L["|cff40ff40Gewonnen! Du zahlst %d Punkte.|r"]):format(price)
+            or (L["%s gewinnt für %d Punkte."]):format(BB:Short(winner), price)
     else
-        r.status = "Keine Gebote – Gegenstand bleibt offen."
+        r.status = L["Keine Gebote – Gegenstand bleibt offen."]
     end
     if BB.AuctionUI then BB.AuctionUI:RefreshBidder(); BB.AuctionUI:HideBidderLater(6) end
 end
@@ -349,8 +350,8 @@ end
 function A:SendBid(amount)
     local r = self.remote
     amount = tonumber(amount)
-    if not r or r.ended then BB:Print("Gerade läuft keine Versteigerung.") return end
-    if not amount then BB:Print("Benutzung: /bb gebot <Zahl>") return end
+    if not r or r.ended then BB:Print(L["Gerade läuft keine Versteigerung."]) return end
+    if not amount then BB:Print(L["Benutzung: /bb gebot <Zahl>"]) return end
     amount = math.floor(amount)
     r.pendingBid = amount
     if r.master == me() then
@@ -358,14 +359,14 @@ function A:SendBid(amount)
         self:OnRemoteAck(r.id, ok, text)
     else
         send(("BID\t%s\t%d"):format(r.id, amount), r.master)
-        r.status = "Gebot gesendet …"
+        r.status = L["Gebot gesendet …"]
         if BB.AuctionUI then BB.AuctionUI:RefreshBidder() end
     end
 end
 
 function A:SendPass()
     local r = self.remote
-    if not r or r.ended then BB:Print("Gerade läuft keine Versteigerung.") return end
+    if not r or r.ended then BB:Print(L["Gerade läuft keine Versteigerung."]) return end
     r.pendingBid = false
     if r.master == me() then
         local ok, text = self:PlacePass(me())
@@ -436,8 +437,8 @@ end
 ----------------------------------------------------------------------
 
 function A:RunTest()
-    if IsInGroup() then BB:Print("Die Probe-Versteigerung funktioniert nur allein (ohne Gruppe).") return end
-    local link = "|cffa335ee|Hitem:19019::::::::60:::::|h[Testgegenstand]|h|r"
+    if IsInGroup() then BB:Print(L["Die Probe-Versteigerung funktioniert nur allein (ohne Gruppe)."]) return end
+    local link = L["|cffa335ee|Hitem:19019::::::::60:::::|h[Testgegenstand]|h|r"]
     BB:GetPlayer(me(), select(2, UnitClass("player")))
     self:Start(link)
     if self.current then
@@ -449,7 +450,7 @@ function A:RunTest()
         if p2.points < 30 then p2.points = 30 end
         self.current.bids["Testkrieger-" .. realm] = 12
         self.current.bids["Testmagierin-" .. realm] = 18
-        BB:Print("Probe läuft: Biete im Fenster mit. Die Testspieler kannst du danach im Punkte-Reiter sehen.")
+        BB:Print(L["Probe läuft: Biete im Fenster mit. Die Testspieler kannst du danach im Punkte-Reiter sehen."])
     end
 end
 

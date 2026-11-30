@@ -2,6 +2,7 @@
 -- WoW kann keine Dateien schreiben: Der Text wird markiert angezeigt und mit Strg+C kopiert.
 
 local ADDON, ns = ...
+local L = ns.L
 local BB = ns.BB
 local X = {}
 BB.Export = X
@@ -24,28 +25,28 @@ local function line(t)
 end
 
 function X:BuildPoints()
-    local lines = { line({ "Spieler", "Klasse", "Punkte", "Items", "Bosse", "Letztes Item" }) }
+    local lines = { line({ L["Spieler"], L["Klasse"], L["Punkte"], "Items", L["Bosse"], L["Letztes Item"] }) }
     for _, e in ipairs(BB:SortedPlayers(false)) do
         local p = e.p
         lines[#lines + 1] = line({ BB:Short(e.name), p.class or "", p.points, p.items, p.bosses or 0,
-            (p.lastItem or 0) > 0 and date("%d.%m.%Y", p.lastItem) or "" })
+            (p.lastItem or 0) > 0 and date(L["%d.%m.%Y"], p.lastItem) or "" })
     end
     return table.concat(lines, "\n")
 end
 
 function X:BuildLoot()
-    local lines = { line({ "Datum", "Uhrzeit", "Raid", "Boss", "Gegenstand", "Item-ID", "Empfänger", "Kosten" }) }
+    local lines = { line({ L["Datum"], L["Uhrzeit"], "Raid", "Boss", L["Gegenstand"], "Item-ID", L["Empfänger"], L["Kosten"] }) }
     for i = #BB.db.loot, 1, -1 do
         local e = BB.db.loot[i]
         local raid = BB:FindRaid(e.raidId)
-        lines[#lines + 1] = line({ date("%d.%m.%Y", e.time), date("%H:%M", e.time),
+        lines[#lines + 1] = line({ date(L["%d.%m.%Y"], e.time), date("%H:%M", e.time),
             raid and (raid.name or raid.zone) or e.zone or "", e.boss, e.link, e.itemID, BB:Short(e.player), e.cost })
     end
     return table.concat(lines, "\n")
 end
 
 function X:BuildRaids()
-    local lines = { line({ "Datum", "Raid", "Notiz", "Spieler", "Bosse (dabei/gesamt)", "Verdient", "Ausgegeben", "Items" }) }
+    local lines = { line({ L["Datum"], "Raid", L["Notiz"], L["Spieler"], L["Bosse (dabei/gesamt)"], L["Verdient"], L["Ausgegeben"], "Items" }) }
     for r = #BB.db.raids, 1, -1 do
         local raid = BB.db.raids[r]
         local names = {}
@@ -53,7 +54,7 @@ function X:BuildRaids()
         table.sort(names)
         for _, name in ipairs(names) do
             local t = raid.stats[name]
-            lines[#lines + 1] = line({ date("%d.%m.%Y", raid.start or 0), raid.name or raid.zone or "", raid.note or "",
+            lines[#lines + 1] = line({ date(L["%d.%m.%Y"], raid.start or 0), raid.name or raid.zone or "", raid.note or "",
                 BB:Short(name), ("%d/%d"):format(t.bosses or 0, #raid.bosses), t.earned or 0, t.spent or 0, t.items or 0 })
         end
     end
@@ -62,9 +63,9 @@ end
 
 function X:BuildDiscord()
     local list = BB:SortedPlayers(false)
-    local out = { "**BeuteBuch – Punktestand " .. date("%d.%m.%Y") .. "**", "```" }
+    local out = { L["**BeuteBuch – Punktestand "] .. date(L["%d.%m.%Y"]) .. "**", "```" }
     for i, e in ipairs(list) do
-        out[#out + 1] = ("%2d. %-14s %5d Pkt  %2d Items"):format(i, BB:Short(e.name), e.p.points, e.p.items)
+        out[#out + 1] = (L["%2d. %-14s %5d Pkt  %2d Items"]):format(i, BB:Short(e.name), e.p.points, e.p.items)
         if i >= 40 then break end
     end
     out[#out + 1] = "```"
@@ -72,7 +73,7 @@ function X:BuildDiscord()
 end
 
 local BUILDERS = {
-    points  = { label = "Punkte",   fn = "BuildPoints" },
+    points  = { label = L["Punkte"],   fn = "BuildPoints" },
     loot    = { label = "Loot",     fn = "BuildLoot" },
     raids   = { label = "Raids",    fn = "BuildRaids" },
     discord = { label = "Discord",  fn = "BuildDiscord" },
@@ -93,7 +94,7 @@ local function create()
     tinsert(UISpecialFrames, "BeuteBuchExportFrame")
     local title = frame.TitleText or frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     if not frame.TitleText then title:SetPoint("TOP", 0, -5) end
-    title:SetText("BeuteBuch – Export")
+    title:SetText(L["BeuteBuch – Export"])
 
     frame.buttons = {}
     local prev
@@ -112,7 +113,7 @@ local function create()
     hint:SetPoint("TOPLEFT", 16, -58)
     hint:SetPoint("RIGHT", -16, 0)
     hint:SetJustifyH("LEFT")
-    hint:SetText("Text ist markiert: |cffffd100Strg+C|r zum Kopieren. In Google Sheets/Excel einfügen (Trennzeichen: Semikolon).")
+    hint:SetText(L["Text ist markiert: |cffffd100Strg+C|r zum Kopieren. In Google Sheets/Excel einfügen (Trennzeichen: Semikolon)."])
     frame.hint = hint
 
     local sf = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")

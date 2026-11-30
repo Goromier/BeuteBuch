@@ -2,6 +2,7 @@
 -- Kern: Datenhaltung, Ereignisse, Punktelogik, Slash-Befehle
 
 local ADDON, ns = ...
+local L = ns.L
 local BB = {}
 ns.BB = BB
 _G.BeuteBuch = BB
@@ -83,7 +84,7 @@ function BB:Short(name)
 end
 
 function BB:FormatDate(t)
-    return date("%d.%m. %H:%M", t or time())
+    return date(L["%d.%m. %H:%M"], t or time())
 end
 
 function BB:ItemIDFromLink(link)
@@ -191,9 +192,9 @@ function BB:CanEdit(warn)
     local S = self.Sync
     local reason
     if S and S:IsFollower() then
-        reason = ("%s führt das BeuteBuch – nur dort können Punkte und Loot geändert werden."):format(self:Short(S.authority))
+        reason = (L["%s führt das BeuteBuch – nur dort können Punkte und Loot geändert werden."]):format(self:Short(S.authority))
     elseif S and S:IsGuildBook() and not IsInGroup() and not S.IsGuildOfficer() then
-        reason = "Im Gilden-BeuteBuch können außerhalb des Raids nur Offiziere etwas ändern."
+        reason = L["Im Gilden-BeuteBuch können außerhalb des Raids nur Offiziere etwas ändern."]
     end
     if not reason then return true end
     if warn and (not self.lastDenied or GetTime() - self.lastDenied > 3) then
@@ -216,7 +217,7 @@ end
 -- Punkteverfall
 ----------------------------------------------------------------------
 
-local WEEKDAY_NAMES = { "Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag" }
+local WEEKDAY_NAMES = { L["Sonntag"], L["Montag"], L["Dienstag"], L["Mittwoch"], L["Donnerstag"], L["Freitag"], L["Samstag"] }
 BB.WEEKDAY_NAMES = WEEKDAY_NAMES
 
 -- Letzter Verfall-Zeitpunkt (Wochentag, 9 Uhr) vor "now"
@@ -239,13 +240,13 @@ function BB:ApplyDecay(percent, reason)
         local new = v >= 0 and math.floor(v + 0.5) or -math.floor(-v + 0.5)
         local delta = new - p.points
         if delta ~= 0 then
-            self:AddPoints(name, delta, reason or ("Verfall " .. percent .. " %"), true)
+            self:AddPoints(name, delta, reason or (L["Verfall "] .. percent .. " %"), true)
             count = count + 1
         end
     end
     self.db.sync.decayLast = time()
     if self.Sync then self.Sync:MarkMeta() end
-    self:Print(("Punkteverfall %s %% angewendet (%d Spieler)."):format(tostring(math.floor(percent * 10 + 0.5) / 10), count))
+    self:Print((L["Punkteverfall %s %% angewendet (%d Spieler)."]):format(tostring(math.floor(percent * 10 + 0.5) / 10), count))
     self:Refresh()
     return count
 end
@@ -265,14 +266,14 @@ function BB:CheckDecay()
     while b > last and weeks < 8 do weeks = weeks + 1; b = b - 7 * 86400 end
     if weeks == 0 then return end
     local pct = 100 - 100 * (1 - s.decayPercent / 100) ^ weeks
-    self:ApplyDecay(pct, ("Wöchentlicher Verfall (%d Woche%s à %d %%)"):format(weeks, weeks > 1 and "n" or "", s.decayPercent))
+    self:ApplyDecay(pct, (L["Wöchentlicher Verfall (%d Woche%s à %d %%)"]):format(weeks, weeks > 1 and L["n"] or "", s.decayPercent))
 end
 
 function BB:NextDecayText()
     local s = self.db.settings
-    if (s.decayPercent or 0) <= 0 then return "Punkteverfall: aus" end
+    if (s.decayPercent or 0) <= 0 then return L["Punkteverfall: aus"] end
     local next = lastBoundary(time(), s.decayWeekday or 4) + 7 * 86400
-    return ("Punkteverfall: %d %% jeden %s – nächster am %s"):format(s.decayPercent, WEEKDAY_NAMES[s.decayWeekday or 4], date("%d.%m.%y", next))
+    return (L["Punkteverfall: %d %% jeden %s – nächster am %s"]):format(s.decayPercent, WEEKDAY_NAMES[s.decayWeekday or 4], date(L["%d.%m.%y"], next))
 end
 
 ----------------------------------------------------------------------
@@ -302,7 +303,7 @@ function BB:RenameRaid(raid, name)
     name = (name or ""):gsub("\t", " "):gsub("^%s+", ""):gsub("%s+$", "")
     raid.name = (name ~= "" and name ~= raid.zone) and name or nil
     self:Mark("raid", raid)
-    self:Print(("Raid vom %s heißt jetzt „%s“."):format(date("%d.%m.%y", raid.start), raid.name or raid.zone))
+    self:Print((L["Raid vom %s heißt jetzt „%s“."]):format(date(L["%d.%m.%y"], raid.start), raid.name or raid.zone))
     self:Refresh()
 end
 
@@ -322,7 +323,7 @@ function BB:AddPoints(name, delta, reason, silent)
     if delta > 0 and cap > 0 and p.points + delta > cap then
         delta = math.max(0, cap - p.points)
         if delta == 0 then return end
-        reason = (reason or "") .. " (Obergrenze)"
+        reason = (reason or "") .. L[" (Obergrenze)"]
     end
     p.points = p.points + delta
     local log = self.db.log
@@ -330,7 +331,7 @@ function BB:AddPoints(name, delta, reason, silent)
     while #log > MAX_LOG do table.remove(log, 1) end
     self:Mark("player", name)
     if not silent then
-        self:Print(("%s: %+d Punkte (%s) – jetzt %d"):format(self:Short(name), delta, reason or "manuell", p.points))
+        self:Print((L["%s: %+d Punkte (%s) – jetzt %d"]):format(self:Short(name), delta, reason or L["manuell"], p.points))
     end
 end
 
@@ -343,7 +344,7 @@ function BB:AwardGroup(amount, reason)
         self:AddPoints(m.name, amount, reason, true)
         if raid then self:RaidStat(raid, m.name, "earned", amount) end
     end
-    self:Print(("%d Spieler erhalten je %+d Punkte (%s)."):format(#roster, amount, reason))
+    self:Print((L["%d Spieler erhalten je %+d Punkte (%s)."]):format(#roster, amount, reason))
     self:Refresh()
 end
 
@@ -368,7 +369,7 @@ function BB:OnEncounterEnd(encounterID, encounterName, difficultyID, groupSize, 
         self:Mark("player", m.name)
         self:RaidStat(raid, m.name, "bosses", 1)
         if s.autoBossPoints and s.bossPoints ~= 0 then
-            self:AddPoints(m.name, s.bossPoints, "Boss: " .. encounterName, true)
+            self:AddPoints(m.name, s.bossPoints, L["Boss: "] .. encounterName, true)
             self:RaidStat(raid, m.name, "earned", s.bossPoints)
         end
     end
@@ -383,9 +384,9 @@ function BB:OnEncounterEnd(encounterID, encounterName, difficultyID, groupSize, 
     self.lastBossRaid = raid
 
     if s.autoBossPoints and s.bossPoints ~= 0 then
-        self:Print(("%s besiegt! %d Anwesende erhalten je %d Punkte."):format(encounterName, #members, s.bossPoints))
+        self:Print((L["%s besiegt! %d Anwesende erhalten je %d Punkte."]):format(encounterName, #members, s.bossPoints))
     else
-        self:Print(("%s besiegt (%d Anwesende)."):format(encounterName, #members))
+        self:Print((L["%s besiegt (%d Anwesende)."]):format(encounterName, #members))
     end
     self:Refresh()
 end
@@ -545,9 +546,9 @@ function BB:RecordLoot(player, link, class, opts)
     p.items = p.items + 1
     p.lastItem = entry.time
     if entry.cost ~= 0 then
-        self:AddPoints(player, -entry.cost, "Loot: " .. (C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(itemID) or link), true)
+        self:AddPoints(player, -entry.cost, L["Loot: "] .. (C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(itemID) or link), true)
     end
-    self:Print(("%s erhält %s (%s) – %d Punkte, jetzt %d."):format(self:Short(player), link, bossName, entry.cost, p.points))
+    self:Print((L["%s erhält %s (%s) – %d Punkte, jetzt %d."]):format(self:Short(player), link, bossName, entry.cost, p.points))
     self:Refresh()
 end
 
@@ -563,7 +564,7 @@ function BB:SetLootCost(entry, newCost)
     entry.cost = newCost
     self:Mark("loot", entry)
     self:RaidStat(self:FindRaid(entry.raidId), entry.player, "spent", -diff)
-    if diff ~= 0 then self:AddPoints(entry.player, diff, "Kosten korrigiert: " .. entry.link) end
+    if diff ~= 0 then self:AddPoints(entry.player, diff, L["Kosten korrigiert: "] .. entry.link) end
     self:Refresh()
 end
 
@@ -580,7 +581,7 @@ function BB:SetLootPlayer(entry, newName)
     self:RaidStat(lraid, entry.player, "spent", -(entry.cost or 0))
     self:RaidStat(lraid, newName, "items", 1)
     self:RaidStat(lraid, newName, "spent", entry.cost or 0)
-    if entry.cost ~= 0 then self:AddPoints(entry.player, entry.cost, "Loot umverteilt: " .. entry.link, true) end
+    if entry.cost ~= 0 then self:AddPoints(entry.player, entry.cost, L["Loot umverteilt: "] .. entry.link, true) end
     entry.player = newName
     entry.class = self:FindClass(newName)
     local p = self:GetPlayer(newName, entry.class)
@@ -588,8 +589,8 @@ function BB:SetLootPlayer(entry, newName)
     p.lastItem = math.max(p.lastItem or 0, entry.time)
     self:Mark("player", newName)
     self:Mark("loot", entry)
-    if entry.cost ~= 0 then self:AddPoints(newName, -entry.cost, "Loot umverteilt: " .. entry.link, true) end
-    self:Print(("%s gehört jetzt %s."):format(entry.link, self:Short(newName)))
+    if entry.cost ~= 0 then self:AddPoints(newName, -entry.cost, L["Loot umverteilt: "] .. entry.link, true) end
+    self:Print((L["%s gehört jetzt %s."]):format(entry.link, self:Short(newName)))
     self:Refresh()
 end
 
@@ -605,8 +606,8 @@ function BB:DeleteLoot(entry)
             local lraid = self:FindRaid(e.raidId)
             self:RaidStat(lraid, e.player, "items", -1)
             self:RaidStat(lraid, e.player, "spent", -(e.cost or 0))
-            if e.cost ~= 0 then self:AddPoints(e.player, e.cost, "Loot gelöscht: " .. e.link, true) end
-            self:Print(("Eintrag gelöscht: %s (%s), %d Punkte erstattet."):format(e.link, self:Short(e.player), e.cost))
+            if e.cost ~= 0 then self:AddPoints(e.player, e.cost, L["Loot gelöscht: "] .. e.link, true) end
+            self:Print((L["Eintrag gelöscht: %s (%s), %d Punkte erstattet."]):format(e.link, self:Short(e.player), e.cost))
             break
         end
     end
@@ -616,7 +617,7 @@ end
 function BB:IgnoreItem(entry)
     if not entry then return end
     self.db.settings.ignore[entry.itemID] = true
-    self:Print(("%s wird künftig ignoriert."):format(entry.link))
+    self:Print((L["%s wird künftig ignoriert."]):format(entry.link))
 end
 
 function BB:ResetAll()
@@ -627,7 +628,7 @@ function BB:ResetAll()
     copyDefaults(DEFAULTS, self.db)
     self.lastBoss = nil
     if self.Sync then self.Sync:OnReset() end
-    self:Print("Alle Daten wurden zurückgesetzt (Einstellungen bleiben erhalten).")
+    self:Print(L["Alle Daten wurden zurückgesetzt (Einstellungen bleiben erhalten)."])
     self:Refresh()
 end
 
@@ -653,11 +654,11 @@ function BB:Announce(count)
     count = tonumber(count) or 10
     local channel = IsInRaid() and "RAID" or (IsInGroup() and "PARTY") or nil
     local list = self:SortedPlayers(channel ~= nil)
-    if #list == 0 then self:Print("Keine Spieler mit Punkten gefunden.") return end
-    local lines = { "BeuteBuch – Punktestand:" }
+    if #list == 0 then self:Print(L["Keine Spieler mit Punkten gefunden."]) return end
+    local lines = { L["BeuteBuch – Punktestand:"] }
     for i = 1, math.min(count, #list) do
         local e = list[i]
-        lines[#lines + 1] = ("%d. %s – %d Pkt (%d Items)"):format(i, self:Short(e.name), e.p.points, e.p.items)
+        lines[#lines + 1] = (L["%d. %s – %d Pkt (%d Items)"]):format(i, self:Short(e.name), e.p.points, e.p.items)
     end
     for _, line in ipairs(lines) do
         if channel then
@@ -675,12 +676,12 @@ end
 
 function BB:RunTest()
     self.forceTracking = true
-    self:OnEncounterEnd(0, "Testboss", 0, 1, 1)
-    local link = "|cffa335ee|Hitem:19019::::::::60:::::|h[Testgegenstand]|h|r"
+    self:OnEncounterEnd(0, L["Testboss"], 0, 1, 1)
+    local link = L["|cffa335ee|Hitem:19019::::::::60:::::|h[Testgegenstand]|h|r"]
     self.recent = {}
     self:RecordLoot(UnitName("player"), link, select(2, UnitClass("player")))
     self.forceTracking = nil
-    self:Print("Test abgeschlossen – öffne /bb, um das Ergebnis zu sehen. Einträge kannst du dort wieder löschen.")
+    self:Print(L["Test abgeschlossen – öffne /bb, um das Ergebnis zu sehen. Einträge kannst du dort wieder löschen."])
 end
 
 ----------------------------------------------------------------------
@@ -688,57 +689,69 @@ end
 ----------------------------------------------------------------------
 
 local HELP = {
-    "/bb – Fenster öffnen/schließen",
-    "/bb optionen – Einstellungen öffnen (auch unter Esc → Optionen → AddOns)",
-    "/bb punkte <Name> <+/-Zahl> [Grund] – Punkte manuell ändern",
-    "/bb raid <Zahl> [Grund] – allen in der Gruppe Punkte geben (z. B. Pünktlichkeit)",
-    "/bb ansage [Anzahl] – Punktestand der Anwesenden in den Raid-Chat posten",
-    "/bb bosspunkte <Zahl> – Punkte pro Boss-Kill (aktuell %d)",
-    "/bb kosten <Zahl> – Standardkosten pro Gegenstand (aktuell %d)",
-    "/bb qualitaet <2-5> – Mindestqualität (aktuell %d; 4 = episch)",
-    "/bb auto – automatische Boss-Punkte an/aus (aktuell %s)",
-    "/bb dungeons – auch in Dungeons mitschreiben an/aus (aktuell %s)",
-    "/bb test – Testboss + Testgegenstand anlegen",
-    "/bb reset – alle Daten löschen",
-    "|cffffd100Bietsystem:|r",
-    "/bb bieten <Gegenstand> – Versteigerung starten (Gegenstand per Shift-Klick einfügen)",
-    "/bb gebot <Zahl> · /bb passen – mitbieten oder passen",
-    "/bb ende · /bb abbrechen – Versteigerung beenden oder abbrechen",
-    "/bb bietzeit <Sek.> · /bb mindestgebot <Zahl>",
-    "/bb modus – Höchstgebot zahlen ↔ Zweitpreis (+1)",
-    "/bb offen – Höchstgebot sichtbar an/aus",
-    "/bb minus – Bieten über den eigenen Punktestand an/aus",
-    "/bb testbieten – Probe-Versteigerung (allein spielbar)",
-    "|cffffd100Synchronisierung:|r",
-    "/bb leiten – du führst das BeuteBuch für die Gruppe (Leiter/Assistent)",
-    "/bb sync – Status bzw. aktuellen Stand neu anfordern · /bb sync voll – kompletten Verlauf holen",
-    "/bb check – wer in der Gruppe hat BeuteBuch?",
-    "|cffffd100Gilde, Verfall & Export:|r",
-    "/bb gilde [an|aus|start] – Gilden-Synchronisierung · start = Gilden-Buch anlegen (Offiziere)",
-    "/bb verfall [Prozent] – Verfall anzeigen bzw. sofort anwenden",
-    "/bb obergrenze <Zahl> – Punkte-Obergrenze (0 = keine)",
-    "/bb export – Punkte, Loot und Raids als Tabelle (CSV) kopieren",
+    L["/bb – Fenster öffnen/schließen"],
+    L["/bb optionen – Einstellungen öffnen (auch unter Esc → Optionen → AddOns)"],
+    L["/bb punkte <Name> <+/-Zahl> [Grund] – Punkte manuell ändern"],
+    L["/bb raid <Zahl> [Grund] – allen in der Gruppe Punkte geben (z. B. Pünktlichkeit)"],
+    L["/bb ansage [Anzahl] – Punktestand der Anwesenden in den Raid-Chat posten"],
+    L["/bb bosspunkte <Zahl> – Punkte pro Boss-Kill (aktuell %d)"],
+    L["/bb kosten <Zahl> – Standardkosten pro Gegenstand (aktuell %d)"],
+    L["/bb qualitaet <2-5> – Mindestqualität (aktuell %d; 4 = episch)"],
+    L["/bb auto – automatische Boss-Punkte an/aus (aktuell %s)"],
+    L["/bb dungeons – auch in Dungeons mitschreiben an/aus (aktuell %s)"],
+    L["/bb test – Testboss + Testgegenstand anlegen"],
+    L["/bb reset – alle Daten löschen"],
+    L["|cffffd100Bietsystem:|r"],
+    L["/bb bieten <Gegenstand> – Versteigerung starten (Gegenstand per Shift-Klick einfügen)"],
+    L["/bb gebot <Zahl> · /bb passen – mitbieten oder passen"],
+    L["/bb ende · /bb abbrechen – Versteigerung beenden oder abbrechen"],
+    L["/bb bietzeit <Sek.> · /bb mindestgebot <Zahl>"],
+    L["/bb modus – Höchstgebot zahlen ↔ Zweitpreis (+1)"],
+    L["/bb offen – Höchstgebot sichtbar an/aus"],
+    L["/bb minus – Bieten über den eigenen Punktestand an/aus"],
+    L["/bb testbieten – Probe-Versteigerung (allein spielbar)"],
+    L["|cffffd100Synchronisierung:|r"],
+    L["/bb leiten – du führst das BeuteBuch für die Gruppe (Leiter/Assistent)"],
+    L["/bb sync – Status bzw. aktuellen Stand neu anfordern · /bb sync voll – kompletten Verlauf holen"],
+    L["/bb check – wer in der Gruppe hat BeuteBuch?"],
+    L["|cffffd100Gilde, Verfall & Export:|r"],
+    L["/bb gilde [an|aus|start] – Gilden-Synchronisierung · start = Gilden-Buch anlegen (Offiziere)"],
+    L["/bb verfall [Prozent] – Verfall anzeigen bzw. sofort anwenden"],
+    L["/bb obergrenze <Zahl> – Punkte-Obergrenze (0 = keine)"],
+    L["/bb export – Punkte, Loot und Raids als Tabelle (CSV) kopieren"],
 }
 
 function BB:ShowHelp()
     local s = self.db.settings
-    self:Print("Befehle:")
+    self:Print(L["Befehle:"])
+    -- Die Platzhalter in HELP kommen in dieser Reihenfolge vor (unabhängig von der Sprache)
+    local args = { s.bossPoints, s.itemCost, s.minQuality,
+        s.autoBossPoints and L["an"] or L["aus"], s.trackDungeons and L["an"] or L["aus"] }
+    local nextArg = 1
     for _, line in ipairs(HELP) do
-        if line:find("%%d") or line:find("%%s") then
-            if line:find("bosspunkte") then line = line:format(s.bossPoints)
-            elseif line:find("kosten") then line = line:format(s.itemCost)
-            elseif line:find("qualitaet") then line = line:format(s.minQuality)
-            elseif line:find("auto") then line = line:format(s.autoBossPoints and "an" or "aus")
-            elseif line:find("dungeons") then line = line:format(s.trackDungeons and "an" or "aus") end
+        if line:find("%%[ds]") then
+            line = line:format(args[nextArg])
+            nextArg = nextArg + 1
         end
         print("  " .. line)
     end
 end
 
+-- Englische Befehle -> interne (deutsche) Befehle
+local SLASH_ALIASES = {
+    bosspoints = "bosspunkte", cost = "kosten", quality = "qualitaet",
+    bid = "bieten", offer = "gebot", ["pass"] = "passen", ["end"] = "ende", cancel = "abbrechen",
+    bidtime = "bietzeit", minbid = "mindestgebot", mode = "modus", open = "offen", negative = "minus",
+    decay = "verfall", cap = "obergrenze", guild = "gilde", lead = "leiten", testbid = "testbieten",
+}
+
 function BB:HandleSlash(input)
     input = input or ""
     local cmd, rest = input:match("^%s*(%S*)%s*(.-)%s*$")
     cmd = (cmd or ""):lower()
+    cmd = SLASH_ALIASES[cmd] or cmd
+    -- "/bb bid 25" (Zahl statt Gegenstand) = mitbieten
+    if cmd == "bieten" and tonumber(rest) then cmd = "gebot" end
     local s = self.db.settings
 
     if cmd == "" then
@@ -749,34 +762,34 @@ function BB:HandleSlash(input)
         self:ShowHelp()
     elseif cmd == "punkte" or cmd == "points" then
         local name, amount, reason = rest:match("^(%S+)%s+([%+%-]?%d+)%s*(.*)$")
-        if not name then self:Print("Benutzung: /bb punkte <Name> <+/-Zahl> [Grund]") return end
+        if not name then self:Print(L["Benutzung: /bb punkte <Name> <+/-Zahl> [Grund]"]) return end
         name = self:FullName(name:sub(1, 1):upper() .. name:sub(2))
-        self:AddPoints(name, tonumber(amount), reason ~= "" and reason or "manuell")
+        self:AddPoints(name, tonumber(amount), reason ~= "" and reason or L["manuell"])
         self:Refresh()
     elseif cmd == "raid" then
         local amount, reason = rest:match("^([%+%-]?%d+)%s*(.*)$")
-        if not amount then self:Print("Benutzung: /bb raid <Zahl> [Grund]") return end
-        self:AwardGroup(tonumber(amount), reason ~= "" and reason or "Raid-Bonus")
+        if not amount then self:Print(L["Benutzung: /bb raid <Zahl> [Grund]"]) return end
+        self:AwardGroup(tonumber(amount), reason ~= "" and reason or L["Raid-Bonus"])
     elseif cmd == "ansage" or cmd == "announce" then
         self:Announce(rest)
     elseif cmd == "bosspunkte" then
         local n = tonumber(rest)
         if n then s.bossPoints = n end
-        self:Print("Punkte pro Boss-Kill: " .. s.bossPoints)
+        self:Print(L["Punkte pro Boss-Kill: "] .. s.bossPoints)
     elseif cmd == "kosten" then
         local n = tonumber(rest)
         if n then s.itemCost = n end
-        self:Print("Standardkosten pro Gegenstand: " .. s.itemCost)
+        self:Print(L["Standardkosten pro Gegenstand: "] .. s.itemCost)
     elseif cmd == "qualitaet" or cmd == "qualität" then
         local n = tonumber(rest)
         if n and n >= 0 and n <= 7 then s.minQuality = n end
-        self:Print("Mindestqualität: " .. s.minQuality)
+        self:Print(L["Mindestqualität: "] .. s.minQuality)
     elseif cmd == "auto" then
         s.autoBossPoints = not s.autoBossPoints
-        self:Print("Automatische Boss-Punkte: " .. (s.autoBossPoints and "an" or "aus"))
+        self:Print(L["Automatische Boss-Punkte: "] .. (s.autoBossPoints and L["an"] or L["aus"]))
     elseif cmd == "dungeons" then
         s.trackDungeons = not s.trackDungeons
-        self:Print("In Dungeons mitschreiben: " .. (s.trackDungeons and "an" or "aus"))
+        self:Print(L["In Dungeons mitschreiben: "] .. (s.trackDungeons and L["an"] or L["aus"]))
     elseif cmd == "test" then
         self:RunTest()
     elseif cmd == "bieten" or cmd == "auktion" then
@@ -792,36 +805,36 @@ function BB:HandleSlash(input)
     elseif cmd == "bietzeit" then
         local n = tonumber(rest)
         if n and n >= 5 then s.bidDuration = math.floor(n) end
-        self:Print("Bietzeit: " .. s.bidDuration .. " Sekunden")
+        self:Print(L["Bietzeit: "] .. s.bidDuration .. L[" Sekunden"])
     elseif cmd == "mindestgebot" then
         local n = tonumber(rest)
         if n and n >= 0 then s.minBid = math.floor(n) end
-        self:Print("Mindestgebot: " .. s.minBid)
+        self:Print(L["Mindestgebot: "] .. s.minBid)
     elseif cmd == "modus" then
         s.bidMode = (s.bidMode == "erst") and "zweit" or "erst"
-        self:Print("Preis-Modus: " .. (s.bidMode == "erst" and "Höchstgebot zahlt" or "Zweitpreis (+1)"))
+        self:Print(L["Preis-Modus: "] .. (s.bidMode == "erst" and L["Höchstgebot zahlt"] or L["Zweitpreis (+1)"]))
     elseif cmd == "offen" then
         s.openBids = not s.openBids
-        self:Print("Höchstgebot sichtbar: " .. (s.openBids and "an" or "aus (verdeckt)"))
+        self:Print(L["Höchstgebot sichtbar: "] .. (s.openBids and L["an"] or L["aus (verdeckt)"]))
     elseif cmd == "minus" then
         s.allowNegative = not s.allowNegative
-        self:Print("Über eigenen Punktestand bieten: " .. (s.allowNegative and "erlaubt" or "nicht erlaubt"))
+        self:Print(L["Über eigenen Punktestand bieten: "] .. (s.allowNegative and L["erlaubt"] or L["nicht erlaubt"]))
     elseif cmd == "verfall" then
         local n = tonumber(rest)
         if n then
             StaticPopup_Show("BEUTEBUCH_DECAY", tostring(n), nil, n)
         else
             self:Print(self:NextDecayText())
-            self:Print("Sofort anwenden: /bb verfall <Prozent> · Einstellen: /bb optionen")
+            self:Print(L["Sofort anwenden: /bb verfall <Prozent> · Einstellen: /bb optionen"])
         end
     elseif cmd == "obergrenze" then
         local n = tonumber(rest)
         if n and n >= 0 then s.maxPoints = math.floor(n) end
-        self:Print("Punkte-Obergrenze: " .. (s.maxPoints > 0 and s.maxPoints or "keine"))
+        self:Print(L["Punkte-Obergrenze: "] .. (s.maxPoints > 0 and s.maxPoints or L["keine"]))
     elseif cmd == "gilde" then
         local sub = rest:lower()
-        if sub == "an" then self.Sync:SetGuildSync(true)
-        elseif sub == "aus" then self.Sync:SetGuildSync(false)
+        if sub == "an" or sub == "on" then self.Sync:SetGuildSync(true)
+        elseif sub == "aus" or sub == "off" then self.Sync:SetGuildSync(false)
         elseif sub == "start" then self.Sync:GuildStart()
         else self.Sync:GuildStatus() end
     elseif cmd == "check" or cmd == "wer" then
@@ -831,12 +844,12 @@ function BB:HandleSlash(input)
     elseif cmd == "leiten" or cmd == "führen" then
         self.Sync:Claim(true)
     elseif cmd == "sync" then
-        if rest:lower() == "voll" then
+        if rest:lower() == "voll" or rest:lower() == "full" then
             self.Sync:RequestFull(true)
         elseif self.Sync:IsFollower() then
             self.Sync:RequestFull(false)
         else
-            self:Print("Synchronisierung: " .. self.Sync:StatusText())
+            self:Print(L["Synchronisierung: "] .. self.Sync:StatusText())
         end
     elseif cmd == "testbieten" then
         self.Auction:RunTest()
@@ -862,8 +875,8 @@ end
 function BeuteBuch_OnCompartmentEnter(_, button)
     GameTooltip:SetOwner(button or UIParent, "ANCHOR_LEFT")
     GameTooltip:AddLine("BeuteBuch")
-    GameTooltip:AddLine("Linksklick: Raid-Loot & Punkte anzeigen", 1, 1, 1)
-    GameTooltip:AddLine("Rechtsklick: Einstellungen", 1, 1, 1)
+    GameTooltip:AddLine(L["Linksklick: Raid-Loot & Punkte anzeigen"], 1, 1, 1)
+    GameTooltip:AddLine(L["Rechtsklick: Einstellungen"], 1, 1, 1)
     GameTooltip:Show()
 end
 

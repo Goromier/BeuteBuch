@@ -1,6 +1,7 @@
 -- BeuteBuch – Fenster für das Bietsystem (Leiter-Fenster und Bietfenster)
 
 local ADDON, ns = ...
+local L = ns.L
 local BB = ns.BB
 local A = BB.Auction
 local AUI = {}
@@ -76,7 +77,7 @@ local function setBar(f, left, total)
     f.bar:SetMinMaxValues(0, math.max(1, total))
     f.bar:SetValue(left)
     if left <= 10 then f.bar:SetStatusBarColor(1, 0.35, 0.2) else f.bar:SetStatusBarColor(0.2, 0.6, 1) end
-    f.bar.text:SetText(("%d Sek."):format(math.ceil(left)))
+    f.bar.text:SetText((L["%d Sek."]):format(math.ceil(left)))
 end
 
 local function baseFrame(name, w, h, titleText)
@@ -101,19 +102,19 @@ end
 ----------------------------------------------------------------------
 
 local function createLeader()
-    leader = baseFrame("BeuteBuchAuctionFrame", 360, 380, "BeuteBuch – Versteigerung leiten")
+    leader = baseFrame("BeuteBuchAuctionFrame", 360, 380, L["BeuteBuch – Versteigerung leiten"])
     leader:SetPoint("CENTER", -220, 40)
     makeItemHeader(leader)
 
     local h1 = leader:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     h1:SetPoint("TOPLEFT", 18, -112)
-    h1:SetText("#   Spieler")
+    h1:SetText(L["#   Spieler"])
     local h2 = leader:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     h2:SetPoint("TOPLEFT", 190, -112)
-    h2:SetText("Gebot")
+    h2:SetText(L["Gebot"])
     local h3 = leader:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     h3:SetPoint("TOPLEFT", 245, -112)
-    h3:SetText("Punkte")
+    h3:SetText(L["Punkte"])
     local h4 = leader:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     h4:SetPoint("TOPLEFT", 302, -112)
     h4:SetText("Items")
@@ -141,21 +142,21 @@ local function createLeader()
     local finish = CreateFrame("Button", nil, leader, "UIPanelButtonTemplate")
     finish:SetSize(105, 22)
     finish:SetPoint("BOTTOMLEFT", 14, 14)
-    finish:SetText("Jetzt beenden")
+    finish:SetText(L["Jetzt beenden"])
     finish:SetScript("OnClick", function() A:Finish() end)
     leader.finish = finish
 
     local extend = CreateFrame("Button", nil, leader, "UIPanelButtonTemplate")
     extend:SetSize(105, 22)
     extend:SetPoint("LEFT", finish, "RIGHT", 6, 0)
-    extend:SetText("+15 Sek.")
+    extend:SetText(L["+15 Sek."])
     extend:SetScript("OnClick", function() A:Extend(15) end)
     leader.extend = extend
 
     local cancel = CreateFrame("Button", nil, leader, "UIPanelButtonTemplate")
     cancel:SetSize(105, 22)
     cancel:SetPoint("LEFT", extend, "RIGHT", 6, 0)
-    cancel:SetText("Abbrechen")
+    cancel:SetText(L["Abbrechen"])
     cancel:SetScript("OnClick", function()
         if A.current then A:Cancel() else leader:Hide() end
     end)
@@ -182,26 +183,26 @@ function AUI:RefreshLeader()
     local count, passes = 0, 0
     for _ in pairs(c.bids) do count = count + 1 end
     for _ in pairs(c.passes) do passes = passes + 1 end
-    leader.sub:SetText(("Mindestgebot %d · %s · %s"):format(c.minBid,
-        c.mode == "zweit" and "Zweitpreis +1" or "Höchstgebot zahlt",
-        c.open and "offen" or "verdeckt"))
+    leader.sub:SetText((L["Mindestgebot %d · %s · %s"]):format(c.minBid,
+        c.mode == "zweit" and L["Zweitpreis +1"] or L["Höchstgebot zahlt"],
+        c.open and L["offen"] or L["verdeckt"]))
 
     if running then
         setBar(leader, c.endsAt - GetTime(), c.duration)
-        leader.info:SetText(("%d Gebote · %d gepasst · Flüster-Gebote: %s"):format(count, passes,
-            BB.db.settings.whisperBids and "an" or "aus"))
+        leader.info:SetText((L["%d Gebote · %d gepasst · Flüster-Gebote: %s"]):format(count, passes,
+            BB.db.settings.whisperBids and L["an"] or L["aus"]))
         leader.finish:Enable(); leader.extend:Enable()
-        leader.cancel:SetText("Abbrechen")
+        leader.cancel:SetText(L["Abbrechen"])
     else
         leader.bar:SetMinMaxValues(0, 1); leader.bar:SetValue(0)
-        leader.bar.text:SetText("Beendet")
+        leader.bar.text:SetText(L["Beendet"])
         if c.winner then
-            leader.info:SetText(("|cff40ff40%s gewinnt für %d Punkte|r – im Verlauf eingetragen."):format(BB:Short(c.winner), c.price))
+            leader.info:SetText((L["|cff40ff40%s gewinnt für %d Punkte|r – im Verlauf eingetragen."]):format(BB:Short(c.winner), c.price))
         else
-            leader.info:SetText("Keine Gebote – Gegenstand bleibt offen.")
+            leader.info:SetText(L["Keine Gebote – Gegenstand bleibt offen."])
         end
         leader.finish:Disable(); leader.extend:Disable()
-        leader.cancel:SetText("Schließen")
+        leader.cancel:SetText(L["Schließen"])
     end
 
     local ranking = c.ranking or A:Ranking()
@@ -214,7 +215,7 @@ function AUI:RefreshLeader()
             row.points:SetText(e.points)
             row.items:SetText(e.items)
         else
-            row.name:SetText(i == 1 and "|cff777777Noch keine Gebote …|r" or "")
+            row.name:SetText(i == 1 and L["|cff777777Noch keine Gebote …|r"] or "")
             row.amount:SetText(""); row.points:SetText(""); row.items:SetText("")
         end
     end
@@ -225,7 +226,7 @@ end
 ----------------------------------------------------------------------
 
 local function createBidder()
-    bidder = baseFrame("BeuteBuchBidFrame", 360, 260, "BeuteBuch – Mitbieten")
+    bidder = baseFrame("BeuteBuchBidFrame", 360, 260, L["BeuteBuch – Mitbieten"])
     bidder:SetPoint("CENTER", 200, 60)
     makeItemHeader(bidder)
 
@@ -236,7 +237,7 @@ local function createBidder()
 
     local label = bidder:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     label:SetPoint("TOPLEFT", 18, -160)
-    label:SetText("Dein Gebot:")
+    label:SetText(L["Dein Gebot:"])
 
     local eb = CreateFrame("EditBox", nil, bidder, "InputBoxTemplate")
     eb:SetSize(70, 22)
@@ -251,14 +252,14 @@ local function createBidder()
     local bid = CreateFrame("Button", nil, bidder, "UIPanelButtonTemplate")
     bid:SetSize(64, 22)
     bid:SetPoint("LEFT", eb, "RIGHT", 8, 0)
-    bid:SetText("Bieten")
+    bid:SetText(L["Bieten"])
     bid:SetScript("OnClick", function() A:SendBid(tonumber(eb:GetText())); eb:ClearFocus() end)
     bidder.bidBtn = bid
 
     local pass = CreateFrame("Button", nil, bidder, "UIPanelButtonTemplate")
     pass:SetSize(64, 22)
     pass:SetPoint("LEFT", bid, "RIGHT", 4, 0)
-    pass:SetText("Passen")
+    pass:SetText(L["Passen"])
     pass:SetScript("OnClick", function() A:SendPass() end)
     bidder.passBtn = pass
 
@@ -301,19 +302,19 @@ function AUI:RefreshBidder()
     local r = A.remote
     if not r then bidder:Hide() return end
     setItem(bidder, r.link, r.itemID)
-    bidder.sub:SetText(("Leitung: %s · Mindestgebot %d"):format(BB:Short(r.master), r.minBid))
-    bidder.points:SetText(("Deine Punkte: |cff40ff40%s|r"):format(r.points and tostring(r.points) or "?"))
+    bidder.sub:SetText((L["Leitung: %s · Mindestgebot %d"]):format(BB:Short(r.master), r.minBid))
+    bidder.points:SetText((L["Deine Punkte: |cff40ff40%s|r"]):format(r.points and tostring(r.points) or "?"))
     if r.open then
-        bidder.high:SetText(r.high and ("Höchstgebot: |cffffd100%d|r (%s)"):format(r.high, BB:Short(r.highName)) or "Höchstgebot: –")
+        bidder.high:SetText(r.high and (L["Höchstgebot: |cffffd100%d|r (%s)"]):format(r.high, BB:Short(r.highName)) or L["Höchstgebot: –"])
     else
-        bidder.high:SetText("|cff999999Verdeckte Gebote – niemand sieht dein Gebot.|r")
+        bidder.high:SetText(L["|cff999999Verdeckte Gebote – niemand sieht dein Gebot.|r"])
     end
     if r.myBid == false then
-        bidder.mine:SetText("Du hast gepasst.")
+        bidder.mine:SetText(L["Du hast gepasst."])
     elseif r.myBid then
-        bidder.mine:SetText(("Dein aktuelles Gebot: |cffffd100%d|r"):format(r.myBid))
+        bidder.mine:SetText((L["Dein aktuelles Gebot: |cffffd100%d|r"]):format(r.myBid))
     else
-        bidder.mine:SetText("Noch kein Gebot abgegeben.")
+        bidder.mine:SetText(L["Noch kein Gebot abgegeben."])
     end
     local st = r.status or ""
     if r.statusOk == false and not r.ended then st = "|cffff4040" .. st .. "|r" end
@@ -321,7 +322,7 @@ function AUI:RefreshBidder()
 
     if r.ended then
         bidder.bar:SetMinMaxValues(0, 1); bidder.bar:SetValue(0)
-        bidder.bar.text:SetText("Beendet")
+        bidder.bar.text:SetText(L["Beendet"])
         bidder.bidBtn:Disable(); bidder.passBtn:Disable(); bidder.edit:Disable()
     else
         setBar(bidder, r.endsAt - GetTime(), r.duration)

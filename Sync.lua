@@ -14,6 +14,7 @@
 -- Sonstiges: VER / VERR  Addon-Versionsabfrage
 
 local ADDON, ns = ...
+local L = ns.L
 local BB = ns.BB
 local S = {}
 BB.Sync = S
@@ -152,27 +153,27 @@ end
 function S:StatusText()
     local d = db()
     if not IsInGroup() then
-        if self:IsGuildBook() then return ("|cff40c0ffGilden-Buch|r · v%d"):format(d.version) end
-        if self:GuildActive() then return ("Gilde: sucht Gilden-Buch … · v%d"):format(d.version) end
-        return ("allein · v%d"):format(d.version)
+        if self:IsGuildBook() then return (L["|cff40c0ffGilden-Buch|r · v%d"]):format(d.version) end
+        if self:GuildActive() then return (L["Gilde: sucht Gilden-Buch … · v%d"]):format(d.version) end
+        return (L["allein · v%d"]):format(d.version)
     end
-    if self:IsAuthority() then return ("|cff40ff40du führst|r · v%d"):format(d.version) end
+    if self:IsAuthority() then return (L["|cff40ff40du führst|r · v%d"]):format(d.version) end
     if self:IsFollower() then
-        local busy = self.receivingFull and " · lädt …" or ""
-        return ("Kopie von %s · v%d%s"):format(BB:Short(self.authority), d.version, busy)
+        local busy = self.receivingFull and L[" · lädt …"] or ""
+        return (L["Kopie von %s · v%d%s"]):format(BB:Short(self.authority), d.version, busy)
     end
-    return ("niemand führt · v%d"):format(d.version)
+    return (L["niemand führt · v%d"]):format(d.version)
 end
 
 function S:Claim(explicit)
     if IsInGroup() and not isOfficer(me()) then
-        BB:Print("Nur Raidleiter oder Assistenten können das BeuteBuch führen.")
+        BB:Print(L["Nur Raidleiter oder Assistenten können das BeuteBuch führen."])
         return
     end
     self.authority = me()
     self.explicit = explicit and true or false
     self:Send(("AUTH\t%s\t%d\t%d"):format(db().dataId, db().version, self.explicit and 1 or 0))
-    BB:Print("Du führst jetzt das BeuteBuch. Alle mit BeuteBuch erhalten deinen Stand.")
+    BB:Print(L["Du führst jetzt das BeuteBuch. Alle mit BeuteBuch erhalten deinen Stand."])
     C_Timer.After(3, function() BB:CheckDecay() end)
     BB:Refresh()
 end
@@ -180,7 +181,7 @@ end
 function S:OnRosterChanged()
     if not IsInGroup() then
         if self.authority and self.authority ~= me() and not self:IsGuildBook() then
-            BB:Print("Gruppe verlassen – du arbeitest wieder mit deiner eigenen Liste.")
+            BB:Print(L["Gruppe verlassen – du arbeitest wieder mit deiner eigenen Liste."])
         end
         local wasInGroup = self.authority ~= nil
         self.authority, self.explicit = nil, false
@@ -190,7 +191,7 @@ function S:OnRosterChanged()
     end
     -- Führende Person nicht mehr da?
     if self.authority and not BB:RosterSet()[self.authority] then
-        BB:Print(("%s hat die Gruppe verlassen."):format(BB:Short(self.authority)))
+        BB:Print((L["%s hat die Gruppe verlassen."]):format(BB:Short(self.authority)))
         self.authority, self.explicit = nil, false
     end
     if not self.authority and not self.whoPending then
@@ -362,7 +363,7 @@ function S:OnReset()
     d.decayLast = nil
     if d.guildData then
         d.guildData = false
-        BB:Print("Hinweis: Dein Stand ist nicht mehr das Gilden-Buch. Ein Offizier kann mit /bb gilde start ein neues anlegen.")
+        BB:Print(L["Hinweis: Dein Stand ist nicht mehr das Gilden-Buch. Ein Offizier kann mit /bb gilde start ein neues anlegen."])
     end
     if IsInGroup() and self:IsAuthority() then
         self:Send(("AUTH\t%s\t%d\t%d"):format(d.dataId, d.version, self.explicit and 1 or 0))
@@ -408,15 +409,15 @@ end
 
 function S:RequestFull(full)
     if not self:IsFollower() then
-        if self:IsAuthority() then BB:Print("Du führst das BeuteBuch selbst – dein Stand ist maßgeblich.")
-        else BB:Print("Niemand in der Gruppe führt gerade ein BeuteBuch.") end
+        if self:IsAuthority() then BB:Print(L["Du führst das BeuteBuch selbst – dein Stand ist maßgeblich."])
+        else BB:Print(L["Niemand in der Gruppe führt gerade ein BeuteBuch."]) end
         return
     end
     if self.reqPending then return end
     self.reqPending = true
     C_Timer.After(10, function() S.reqPending = nil end)
     self:Send(("REQ\t%s\t%d\t%d"):format(db().dataId, db().version, full and 1 or 0), self.authority)
-    BB:Print(("Fordere den Stand von %s an%s …"):format(BB:Short(self.authority), full and " (kompletter Verlauf – das kann etwas dauern)" or ""))
+    BB:Print((L["Fordere den Stand von %s an%s …"]):format(BB:Short(self.authority), full and L[" (kompletter Verlauf – das kann etwas dauern)"] or ""))
 end
 
 ----------------------------------------------------------------------
@@ -529,7 +530,7 @@ function S:BeginFull(dataId, version)
         -- Anderer Datenstand (z. B. andere Gilde/anderer Leiter): eigene Daten sichern, dann ersetzen
         if #BB.db.loot > 0 or next(BB.db.players) then
             d.backups[d.dataId] = { players = BB.db.players, loot = BB.db.loot, raids = BB.db.raids, time = time() }
-            BB:Print("Deine bisherige eigene Liste wurde gesichert und durch den übernommenen Stand ersetzt.")
+            BB:Print(L["Deine bisherige eigene Liste wurde gesichert und durch den übernommenen Stand ersetzt."])
         end
         BB.db.players, BB.db.loot, BB.db.raids = {}, {}, {}
         d.dataId = dataId
@@ -552,10 +553,10 @@ function S:EndFull(dataId, version)
     if self.guildSource and source == self.guildSource then
         d.guildData = true
         self.guildSource = nil
-        BB:Print(("Gilden-BeuteBuch von %s übernommen (v%d)."):format(BB:Short(source), version))
+        BB:Print((L["Gilden-BeuteBuch von %s übernommen (v%d)."]):format(BB:Short(source), version))
         C_Timer.After(3, function() BB:CheckDecay() end)
     else
-        BB:Print(("Stand von %s übernommen (v%d)."):format(BB:Short(source), version))
+        BB:Print((L["Stand von %s übernommen (v%d)."]):format(BB:Short(source), version))
     end
 end
 
@@ -589,12 +590,12 @@ function S:OnMessage(prefix, msg, channel, sender)
                 return
             end
             if dataId == d.dataId and d.version > version then
-                BB:Print(("Achtung: Dein Stand (v%d) ist neuer als der von %s (v%d)."):format(d.version, BB:Short(sender), version))
+                BB:Print((L["Achtung: Dein Stand (v%d) ist neuer als der von %s (v%d)."]):format(d.version, BB:Short(sender), version))
             end
         end
         local changed = self.authority ~= sender
         self.authority, self.explicit = sender, false
-        if changed then BB:Print(("%s führt das BeuteBuch – du siehst ab jetzt dessen Stand."):format(BB:Short(sender))) end
+        if changed then BB:Print((L["%s führt das BeuteBuch – du siehst ab jetzt dessen Stand."]):format(BB:Short(sender))) end
         if dataId ~= d.dataId or version ~= d.version then
             self.reqPending = nil
             self:RequestFull(false)
@@ -698,7 +699,7 @@ function S:OnGuildHello(sender, dataId, version, theirGuildData)
     elseif theirGuildData then
         if not self.guildWarned[sender] then
             self.guildWarned[sender] = true
-            BB:Print(("Achtung: %s nutzt ein anderes Gilden-BeuteBuch. Es sollte nur eins geben."):format(BB:Short(sender)))
+            BB:Print((L["Achtung: %s nutzt ein anderes Gilden-BeuteBuch. Es sollte nur eins geben."]):format(BB:Short(sender)))
         end
     else
         replyHave(sender)                          -- Neuling: bekommt das Gilden-Buch
@@ -736,45 +737,45 @@ function S:GuildRequestFrom(name, full)
     local d = db()
     self.guildSource, self.guildSourceTime = name, GetTime()
     self:Send(("REQ\t%s\t%d\t%d"):format(d.dataId, d.version, full and 1 or 0), name)
-    BB:Print(("Hole das Gilden-BeuteBuch von %s …"):format(BB:Short(name)))
+    BB:Print((L["Hole das Gilden-BeuteBuch von %s …"]):format(BB:Short(name)))
 end
 
 function S:GuildStart()
-    if not IsInGuild() then BB:Print("Du bist in keiner Gilde.") return end
-    if not isGuildOfficer() then BB:Print("Nur Offiziere (mit Recht auf Offiziersnotizen) können ein Gilden-BeuteBuch anlegen.") return end
+    if not IsInGuild() then BB:Print(L["Du bist in keiner Gilde."]) return end
+    if not isGuildOfficer() then BB:Print(L["Nur Offiziere (mit Recht auf Offiziersnotizen) können ein Gilden-BeuteBuch anlegen."]) return end
     BB.db.settings.guildSync = true
     db().guildData = true
     self:GuildHello()
-    BB:Print("Dein BeuteBuch ist jetzt das Gilden-BeuteBuch. Alle Gildenmitglieder mit eingeschalteter Gilden-Synchronisierung übernehmen es.")
+    BB:Print(L["Dein BeuteBuch ist jetzt das Gilden-BeuteBuch. Alle Gildenmitglieder mit eingeschalteter Gilden-Synchronisierung übernehmen es."])
     BB:Refresh()
 end
 
 function S:SetGuildSync(on)
     BB.db.settings.guildSync = on and true or false
     if on then
-        if not IsInGuild() then BB:Print("Gilden-Synchronisierung an – wirkt, sobald du in einer Gilde bist.") return end
-        BB:Print("Gilden-Synchronisierung an. Suche das Gilden-BeuteBuch …")
+        if not IsInGuild() then BB:Print(L["Gilden-Synchronisierung an – wirkt, sobald du in einer Gilde bist."]) return end
+        BB:Print(L["Gilden-Synchronisierung an. Suche das Gilden-BeuteBuch …"])
         self:GuildHello()
         C_Timer.After(6, function()
             if S:GuildActive() and not db().guildData and not S.receivingFull and not S.guildSource then
-                BB:Print("Kein Gilden-BeuteBuch gefunden (oder niemand mit BeuteBuch online). Ein Offizier kann mit /bb gilde start eins anlegen.")
+                BB:Print(L["Kein Gilden-BeuteBuch gefunden (oder niemand mit BeuteBuch online). Ein Offizier kann mit /bb gilde start eins anlegen."])
             end
         end)
     else
-        BB:Print("Gilden-Synchronisierung aus.")
+        BB:Print(L["Gilden-Synchronisierung aus."])
     end
     BB:Refresh()
 end
 
 function S:GuildStatus()
-    if not IsInGuild() then BB:Print("Du bist in keiner Gilde.") return end
-    if not self:GuildActive() then BB:Print("Gilden-Synchronisierung ist aus. Einschalten: /bb gilde an") return end
+    if not IsInGuild() then BB:Print(L["Du bist in keiner Gilde."]) return end
+    if not self:GuildActive() then BB:Print(L["Gilden-Synchronisierung ist aus. Einschalten: /bb gilde an"]) return end
     local d = db()
     if d.guildData then
-        BB:Print(("Gilden-BeuteBuch aktiv (v%d). %s"):format(d.version,
-            isGuildOfficer() and "Du darfst als Offizier auch außerhalb des Raids ändern." or "Ändern können außerhalb des Raids nur Offiziere."))
+        BB:Print((L["Gilden-BeuteBuch aktiv (v%d). %s"]):format(d.version,
+            isGuildOfficer() and L["Du darfst als Offizier auch außerhalb des Raids ändern."] or L["Ändern können außerhalb des Raids nur Offiziere."]))
     else
-        BB:Print("Gilden-Synchronisierung an, aber noch kein Gilden-Buch übernommen.")
+        BB:Print(L["Gilden-Synchronisierung an, aber noch kein Gilden-Buch übernommen."])
     end
 end
 
@@ -783,10 +784,10 @@ end
 ----------------------------------------------------------------------
 
 function S:CheckVersions()
-    if not IsInGroup() then BB:Print("Die Abfrage funktioniert in einer Gruppe oder einem Schlachtzug.") return end
+    if not IsInGroup() then BB:Print(L["Die Abfrage funktioniert in einer Gruppe oder einem Schlachtzug."]) return end
     self.verReplies = {}
     self:Send("VER\t" .. (BB.VERSION or "?"))
-    BB:Print("Frage ab, wer BeuteBuch nutzt …")
+    BB:Print(L["Frage ab, wer BeuteBuch nutzt …"])
     C_Timer.After(5, function()
         local replies = S.verReplies or {}
         S.verReplies = nil
@@ -802,9 +803,9 @@ function S:CheckVersions()
                 without[#without + 1] = BB:Short(m.name)
             end
         end
-        BB:Print(("|cff40ff40Mit BeuteBuch (%d):|r %s"):format(#with, table.concat(with, ", ")))
+        BB:Print((L["|cff40ff40Mit BeuteBuch (%d):|r %s"]):format(#with, table.concat(with, ", ")))
         if #without > 0 then
-            BB:Print(("|cffff4040Ohne BeuteBuch (%d):|r %s – können per Flüstern bieten."):format(#without, table.concat(without, ", ")))
+            BB:Print((L["|cffff4040Ohne BeuteBuch (%d):|r %s – können per Flüstern bieten."]):format(#without, table.concat(without, ", ")))
         end
     end)
 end
