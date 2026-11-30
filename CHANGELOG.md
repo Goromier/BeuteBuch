@@ -1,5 +1,10 @@
 # BeuteBuch – Changelog
 
+## 1.5.1
+- **Neu: Discord-Server.** `/bb discord` zeigt den Link zu unserem Discord (Hilfe, Bugs & Ideen) zum Kopieren an.
+- Neuer Abschnitt „Community“ auf der Einstellungsseite mit Discord-Knopf.
+- Nach einem Update erscheint einmalig ein kurzer Hinweis auf den Discord im Chat.
+
 ## 1.5.0
 - **Neu: Gilden-Synchronisierung.** Ein gemeinsames Gilden-BeuteBuch für alle Gildenmitglieder mit BeuteBuch – auch außerhalb des Raids. Ein Offizier legt es einmalig an (`/bb gilde start`), alle anderen schalten die Gilden-Synchronisierung ein (`/bb gilde an`) und erhalten beim Einloggen automatisch den neuesten Stand. Änderungen werden live über den Gildenkanal verteilt. Außerhalb des Raids können nur Offiziere ändern.
 - **Neu: Punkteverfall.** Wöchentlicher Verfall in Prozent an einem wählbaren Wochentag (Standard: aus, Mittwoch). Verpasste Wochen werden nachgeholt, der Zeitpunkt wird synchronisiert, damit nie doppelt abgezogen wird. Manuell: `/bb verfall <Prozent>`.

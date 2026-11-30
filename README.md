@@ -1,5 +1,9 @@
 # BeuteBuch – Raid-Loot, Punkte & Versteigerungen für WoW: Forever
 
+[![Discord](https://img.shields.io/badge/Discord-Forever--Addons-5865F2?logo=discord&logoColor=white)](https://discord.gg/uEaAeNwx8R)
+
+> 💬 **Hilfe, Bugs & Ideen:** Komm auf unseren Discord-Server **[Forever-Addons](https://discord.gg/uEaAeNwx8R)** – dort gibt es Support, Updates und ein Forum für Fehlerberichte und Feature-Wünsche. Im Spiel zeigt `/bb discord` den Link an.
+
 BeuteBuch sorgt für **faire Beuteverteilung im Schlachtzug**. Das Addon merkt sich automatisch, welche Bosse ihr getötet habt, was sie gedroppt haben und wer welchen Gegenstand bekommen hat. Mit einem Punktesystem und Versteigerungen bekommt jeder mit der Zeit seinen gerechten Anteil.
 
 ---
@@ -15,6 +19,7 @@ BeuteBuch sorgt für **faire Beuteverteilung im Schlachtzug**. Das Addon merkt s
 8. [Alle Befehle & Einstellungen](#8-alle-befehle--einstellungen)
 9. [Häufige Fragen](#9-häufige-fragen)
 10. [Für Entwickler: Veröffentlichen](#10-für-entwickler-veröffentlichen)
+11. [Hilfe & Community](#11-hilfe--community)
 
 ---
 
@@ -240,6 +245,7 @@ Der Text ist bereits markiert: einfach **Strg+C** drücken.
 | `/bb verfall <Prozent>` | Verfall sofort anwenden (mit Rückfrage) |
 | `/bb obergrenze <Zahl>` | Punkte-Obergrenze (0 = keine) |
 | `/bb export` | Export-Fenster (CSV/Discord) |
+| `/bb discord` | Link zu unserem Discord-Server (Hilfe, Bugs & Ideen) |
 
 ---
 
@@ -267,7 +273,7 @@ In `_forever_\WTF\Account\<Account>\SavedVariables\BeuteBuch.lua`. Eine Kopie di
 Versteigerungen kann nur die Person starten, die das BeuteBuch führt, und nur Raidleiter oder Assistenten. Während eines Bosskampfs werden keine Addon-Nachrichten verschickt.
 
 **Ich sehe einen Lua-Fehler.**
-Bitte mit der vollständigen Fehlermeldung melden. Am besten mit den Addons BugGrabber und BugSack aufzeichnen.
+Bitte mit der vollständigen Fehlermeldung im Forum **#bug-reports** auf unserem [Discord](https://discord.gg/uEaAeNwx8R) melden. Am besten mit den Addons BugGrabber und BugSack aufzeichnen.
 
 ---
 
@@ -296,3 +302,16 @@ Die Dateien `.github/workflows/release.yml` und `.pkgmeta` sind nur für diesen 
 | `media/` | Logo und Vorschaubilder |
 
 Lizenz: MIT (siehe `LICENSE`).
+
+---
+
+## 11. Hilfe & Community
+
+Auf unserem Discord-Server **[Forever-Addons](https://discord.gg/uEaAeNwx8R)** findest du:
+
+- **Hilfe** bei Fragen zur Bedienung (#hilfe-help)
+- **Fehlerberichte** im Forum #bug-reports – bitte mit Addon-Version und vollständiger Lua-Fehlermeldung
+- **Feature-Wünsche** im Forum #feature-wünsche-ideas, abgestimmt wird mit 👍
+- **Updates & Changelogs** – mit der Rolle *Update-Ping* wirst du bei neuen Versionen benachrichtigt
+
+Dort gibt es auch unsere anderen Addons für WoW: Forever, z. B. **Paladin Healer** und **Paladin Debuffer**.
